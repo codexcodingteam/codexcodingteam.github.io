@@ -1,0 +1,27 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import Header from "../components/header.astro";
+import Footer from "../components/footer.astro";
+
+const { title = "Team CodeX" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> -->
+        <Font cssVariable="--font-inter" preload />
+        <Font cssVariable="--font-dm-sans" preload />
+        <title>{title}</title>
+    </head>
+    <body>
+        <Header />
+        <main class="px-4 py-2 min-h-screen">
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>
