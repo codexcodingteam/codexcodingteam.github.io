@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://codexcodingteam.github.io',
+  site: 'https://teamcodex.dev',
   vite: {
     plugins: [tailwindcss()]
   },
