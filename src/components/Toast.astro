@@ -1,0 +1,40 @@
+---
+const { type = "default" } = Astro.props;
+
+const variantClasses = {
+    default: "bg-neutral-100 text-black border-neutral-300",
+    success: "bg-emerald-100 text-black border-emerald-500",
+    error: "bg-red-100 text-black border-red-500",
+    warning: "bg-orange-100 text-black border-orange-500",
+};
+---
+
+<div
+    data-toast={type}
+    role="status"
+    class:list={[
+        "hidden rounded-xl border px-4 py-2 text-xs font-medium shadow-lg",
+        variantClasses[type] || variantClasses.default,
+    ]}
+>
+    <span data-toast-message class="inline-block max-w-50">
+        <slot />
+    </span>
+</div>
+
+<script>
+    // @ts-nocheck
+    window.showToast = (type = "default", message = "", duration = 5000) => {
+        const toast = document.querySelector(`[data-toast="${type}"]`);
+        const msgEl = toast?.querySelector("[data-toast-message]");
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        toast.classList.remove("hidden");
+
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+            toast.classList.add("hidden"); // fill with hidden
+        }, duration);
+    };
+</script>

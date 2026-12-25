@@ -1,8 +1,52 @@
 ---
+import { getCollection } from "astro:content";
+
 import Layout from "../layouts/Layout.astro";
+import Feed from "../components/Feed.astro";
+
+const latestNews = (await getCollection("news"))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 5);
 ---
 
 <Layout title="Home">
-	<h2 class="text-2xl">Welcome to Team CodeX!</h2>
-	<p>This is our official website and collaborating platform. Currently under construction.</p>
+    <div class="theme-container p-4 w-full flex flex-col justify-center gap-4 lg:gap-6 sm:h-100 lg:h-120">
+        <h2 class="text-4xl lg:text-6xl tracking-tighter font-dm-sans">
+            We write poetry in code.
+        </h2>
+        <p class="max-w-180 text-neutral-500">
+            We're a coding team that originally started on the Khan Academy CS community platform. We're passionate about collaboration and creating a friendly, supportive environment to learn to code. <b>Website under construction.</b>
+        </p>
+        <div class="flex items-center gap-4">
+            <a href="/about/" class="text-blue-700 underline">Learn more</a>
+            <a href="/join/" class="button">Join us</a>
+        </div>
+    </div>
+    <hr class="border-neutral-300 my-4" />
+
+    <div class="theme-grid">
+        <Feed />
+        <section class="theme-container">
+            <div class="theme-container-title">
+                <h2>News</h2>
+            </div>
+            <div class="theme-container-content">
+                {
+                    latestNews.map((post) => (
+                        <article class="text-sm mb-4">
+                            <h3 class="font-bold text-neutral-600">
+                                <a
+                                    href={`/news/${post.id}`}
+                                    class="hover:underline"
+                                >
+                                    {post.data.title}
+                                </a>
+                            </h3>
+                            <p class="text-neutral-400">{post.data.summary}</p>
+                        </article>
+                    ))
+                }
+            </div>
+        </section>
+    </div>
 </Layout>

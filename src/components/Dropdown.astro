@@ -1,0 +1,49 @@
+---
+interface Props {
+    align?: "left" | "right";
+    class?: string;
+}
+
+const { align = "left", class: className } = Astro.props;
+---
+
+<style>
+    .left {
+        left: 0;
+    }
+
+    .right {
+        right: 0;
+    }
+</style>
+
+<details class="relative" data-dropdown>
+    <summary class="list-none cursor-pointer select-none marker:hidden">
+        <slot name="trigger">Menu</slot>
+    </summary>
+
+    <div class:list={["absolute t-full flex flex-col rounded-2xl overflow-hidden border border-neutral-200 shadow-lg", align, className]} role="menu">
+        <slot />
+    </div>
+</details>
+
+<script>
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const openDropdowns = document.querySelectorAll<HTMLDetailsElement>('details[data-dropdown][open]');
+  
+      openDropdowns.forEach((dropdown) => {
+        if (!dropdown.contains(target)) {
+          dropdown.removeAttribute('open');
+        }
+      });
+    });
+  
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        document
+          .querySelectorAll<HTMLDetailsElement>('details[data-dropdown][open]')
+          .forEach((dropdown) => dropdown.removeAttribute('open'));
+      }
+    });
+  </script>

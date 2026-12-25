@@ -1,8 +1,9 @@
 ---
 import "../styles/global.css";
 import { Font } from "astro:assets";
-import Header from "../components/header.astro";
-import Footer from "../components/footer.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Toast from "../components/Toast.astro";
 
 const { title = "Team CodeX" } = Astro.props;
 ---
@@ -17,11 +18,21 @@ const { title = "Team CodeX" } = Astro.props;
         <Font cssVariable="--font-dm-sans" preload />
         <title>{title}</title>
     </head>
-    <body>
+    <body class="bg-neutral-100 flex flex-col min-h-dvh">
         <Header />
-        <main class="px-4 py-2 min-h-screen">
+        <main class="flex-1 py-2 wrapper">
             <slot />
         </main>
         <Footer />
+        <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2">
+            <Toast type="default" />
+            <Toast type="success" />
+            <Toast type="error" />
+            <Toast type="warning" />
+        </div>
     </body>
 </html>
+
+<script>
+    import "../lib/auth.js";
+</script>

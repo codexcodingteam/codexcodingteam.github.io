@@ -1,0 +1,51 @@
+---
+import Layout from "./Layout.astro";
+
+const { post } = Astro.props;
+const { title, pubDate, summary } = post.data;
+---
+
+<Layout title={title}>
+    <div class="theme-grid">
+        <article class="theme-container lg:col-span-2">
+            <header class="p-4 border-b border-neutral-200">
+                <p class="text-sm text-neutral-400">
+                    {pubDate.toLocaleDateString("en-US", { dateStyle: "long" })}
+                </p>
+                <h1 class="font-dm-sans text-4xl lg:text-5xl my-4">{title}</h1>
+                {summary && <p class="text-neutral-500 text-lg">{summary}</p>}
+            </header>
+            <section
+                class="p-4 prose max-w-none prose-neutral prose-a:text-blue-700 prose-a:font-normal prose-sm md:prose-base"
+            >
+                <slot />
+            </section>
+        </article>
+        <section class="theme-container">
+            <div class="theme-container-title">
+                <h3>More News</h3>
+            </div>
+            <div class="theme-container-content">
+                <p>No articles found.</p>
+            </div>
+        </section>
+        <p class="my-4 ml-4">
+            <a href="/news" class="text-blue-700 underline">
+                Back to all news
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-arrow-return-left inline-block ml-2"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        fill-rule="evenodd"
+                        d="M14.5 1.5a.5.5 0 0 1 .5.5v4.8a2.5 2.5 0 0 1-2.5 2.5H2.707l3.347 3.346a.5.5 0 0 1-.708.708l-4.2-4.2a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 8.3H12.5A1.5 1.5 0 0 0 14 6.8V2a.5.5 0 0 1 .5-.5"
+                    ></path>
+                </svg>
+            </a>
+        </p>
+    </div>
+</Layout>

@@ -1,13 +1,15 @@
 ---
-
+import Dropdown from "./Dropdown.astro";
 ---
 
-<header class="px-4 py-2 border-b border-neutral-200 sm:flex sm:gap-4 sm:items-baseline sm:justify-between">
-    <h1 class="text-2xl sm:text-4xl tracking-tighter font-dm-sans">
+<header
+    class="wrapper py-2 bg-white border-b border-neutral-200 rounded-b-2xl sm:flex sm:gap-4 sm:items-center sm:justify-between"
+>
+    <h1 class="text-xl sm:text-2xl/tight tracking-tight font-dm-sans">
         <a href="/">Team CodeX</a>
     </h1>
     <nav>
-        <ul class="sm:flex sm:gap-2">
+        <ul class="sm:flex sm:items-baseline sm:gap-4">
             <li>
                 <a href="/about/" class="text-blue-700 underline">About</a>
             </li>
@@ -15,11 +17,137 @@
                 <a href="/members/" class="text-blue-700 underline">Members</a>
             </li>
             <li>
-                <a href="/projects/" class="text-blue-700 underline">Projects</a>
+                <a href="/projects/" class="text-blue-700 underline">Projects</a
+                >
             </li>
             <li>
-                <a href="/join/" class="text-blue-700 underline">Join</a>
+                <a href="/news/" class="text-blue-700 underline">News</a
+                >
+            </li>
+            <li>
+                <a
+                    href="/sign-in/"
+                    class="button"
+                    data-auth="signed-out"
+                >
+                    Sign in
+                </a>
+                <div data-auth="signed-in" hidden>
+                    <Dropdown align="right">
+                        <span
+                            slot="trigger"
+                            class="button flex! items-center gap-1"
+                        >
+                            Account
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="12"
+                                height="12"
+                                fill="currentColor"
+                                class="bi bi-chevron-down"
+                                viewBox="0 0 16 16"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"
+                                ></path>
+                            </svg>
+                        </span>
+
+                        <a
+                            href="/profile/"
+                            class="px-4 py-2 bg-white hover:bg-neutral-100"
+                            >Profile</a
+                        >
+                        <button
+                            type="button"
+                            id="logout-btn"
+                            class="px-4 py-2 bg-white hover:bg-neutral-100"
+                            data-auth-action="sign-out">Log out</button
+                        >
+                    </Dropdown>
+                </div>
+            </li>
+            <li>
+                <span data-auth-error role="alert"></span>
             </li>
         </ul>
     </nav>
 </header>
+
+<script>
+
+</script>
+
+<!--
+<script>
+    // @ts-nocheck
+
+    // data-auth="signed-in"	       Authenticated users only
+    // data-auth="signed-out"	       Unauthenticated users only
+    // data-auth-email	               Displays user email
+    // data-auth-action="sign-in"      Google sign-in action
+    // data-auth-action="sign-out"     Sign-out action
+
+    import { supabase } from "../lib/supabase.js";
+    import { signInWithGoogle, signOut } from "../lib/auth.js";
+
+    const signedInElements = document.querySelectorAll(
+        '[data-auth="signed-in"]'
+    );
+    const signedOutElements = document.querySelectorAll(
+        '[data-auth="signed-out"]'
+    );
+
+    function updateUI(user) {
+        if (user) {
+            // User is logged in
+            signedInElements.forEach((el) => (el.hidden = false));
+            signedOutElements.forEach((el) => (el.hidden = true));
+        } else {
+            // User is logged out
+            signedInElements.forEach((el) => (el.hidden = true));
+            signedOutElements.forEach((el) => (el.hidden = false));
+        }
+
+        document.querySelectorAll("[data-auth-email]").forEach((element) => {
+            element.textContent = user?.email ?? "";
+        });
+    }
+
+    // Check existing session
+    const {
+        data: { session },
+    } = await supabase.auth.getSession();
+
+    updateUI(session?.user);
+
+    // Listen for authentication changes
+    supabase.auth.onAuthStateChange((_event, session) => {
+        updateUI(session?.user);
+    });
+
+    // Sign in
+    document
+        .querySelector('[data-auth-action="sign-in"]')
+        ?.addEventListener("click", async () => {
+            try {
+                await signInWithGoogle();
+            } catch (error) {
+                window.showToast("error", error.message);
+            }
+        });
+
+    // Sign out
+    document
+        .querySelector('[data-auth-action="sign-out"]')
+        ?.addEventListener("click", async () => {
+            try {
+                await signOut();
+                window.showToast("success", "Successfully signed out!");
+            } catch (error) {
+                window.showToast("error", error.message);
+            }
+        });
+</script>
+-->

@@ -1,0 +1,177 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Profile">
+    <div class="theme-grid">
+        <section class="theme-container lg:col-span-2">
+            <div class="theme-container-title">
+                <h1>Your profile</h1>
+            </div>
+            <div class="theme-container-content">
+                <p id="status">Loading your profile...</p>
+                <h3 class="font-bold">
+                    Your email: <span
+                        class="font-mono font-normal"
+                        data-auth-email></span>
+                </h3>
+                <h3 class="font-bold">
+                    Current username: <span
+                        id="current-username"
+                        class="font-mono font-normal"></span>
+                </h3>
+                <h3 class="font-bold">
+                    Current display name: <span
+                        id="current-display-name"
+                        class="font-mono font-normal"></span>
+                </h3>
+                <h3 class="font-bold">
+                    Current bio: <span
+                        id="current-bio"
+                        class="font-mono font-normal"></span>
+                </h3>
+            </div>
+        </section>
+        <section class="theme-container">
+            <div class="theme-container-title">
+                <h2>Edit your profile</h2>
+            </div>
+            <div class="theme-container-content">
+                <form
+                    class="flex flex-col gap-4"
+                    id="profile-form"
+                    data-auth="signed-in"
+                >
+                    <div>
+                        <label for="username" class="block text-xs ml-4"> Username </label>
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            minlength="3"
+                            maxlength="24"
+                            pattern="[a-z0-9_]{3,24}"
+                            placeholder="your_username"
+                            required
+                            class="theme-input w-full"
+                        />
+                        <p class="text-xs mt-1 ml-4 text-neutral-400">
+                            3–24 characters. Lowercase letters, numbers and
+                            underscores.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="display-name" class="block text-xs ml-4"
+                            >Display name</label
+                        >
+                        <input
+                            id="display-name"
+                            name="display_name"
+                            type="text"
+                            maxlength="50"
+                            required
+                            class="theme-input w-full"
+                            placeholder="DisplayName"
+                        />
+                    </div>
+
+                    <div>
+                        <label for="bio" class="block text-xs ml-4"> Bio </label>
+                        <textarea
+                            id="bio"
+                            name="bio"
+                            maxlength="280"
+                            rows="4"
+                            placeholder="A little about yourself..."
+                            class="theme-input w-full"></textarea>
+                    </div>
+
+                    <button type="submit" class="button w-100 max-w-full">
+                        Save profile
+                    </button>
+
+                    <p id="error" class="text-red-600" role="alert"></p>
+                </form>
+            </div>
+        </section>
+    </div>
+</Layout>
+
+<script>
+    // @ts-nocheck
+    import { supabase } from "../lib/supabase.js";
+    import { signInWithGoogle } from "../lib/auth.js";
+
+    const status = document.querySelector("#status");
+    const form = document.querySelector("#profile-form");
+    const errorElement = document.querySelector("#error");
+
+    const currentUsername = document.getElementById("current-username");
+    const currentDisplayName = document.getElementById("current-display-name");
+    const currentBio = document.getElementById("current-bio");
+
+    // Check authentication
+    const {
+        data: { session },
+        error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) {
+        status.textContent = "Could not check your session.";
+        errorElement.textContent = sessionError.message;
+    } else if (!session) {
+        status.textContent = "You need to sign in first.";
+    } else {
+        // Retrieve the member's profile
+        const { data: profile, error } = await supabase
+            .from("profiles")
+            .select("username, display_name, bio")
+            .eq("id", session.user.id)
+            .single();
+
+        if (error) {
+            status.textContent = "Could not load your profile.";
+            errorElement.textContent = error.message;
+        } else {
+            // Populate the form
+            currentUsername.innerText = profile.username ?? "no username found";
+            currentDisplayName.innerText = profile.display_name;
+            currentBio.innerText = profile.bio;
+
+            form.elements.username.value =
+                profile.username ?? "no username found";
+            form.elements.display_name.value = profile.display_name;
+            form.elements.bio.value = profile.bio;
+
+            status.classList.add("hidden");
+            form.classList.remove("hidden");
+        }
+    }
+
+    // Save profile
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errorElement.textContent = "";
+
+        const username = form.elements.username.value.trim().toLowerCase();
+        const display_name = form.elements.display_name.value.trim();
+        const bio = form.elements.bio.value.trim();
+
+        const { error } = await supabase
+            .from("profiles")
+            .update({ username, display_name, bio })
+            .eq("id", session.user.id);
+
+        if (error) {
+            if (error.code === "23505") {
+                errorElement.textContent = "That username is already taken.";
+            } else {
+                errorElement.textContent = error.message;
+            }
+            return;
+        }
+
+        window.location.href = "/profile/";
+    });
+</script>

@@ -1,0 +1,410 @@
+---
+
+---
+
+<section
+    class="lg:col-span-2 theme-container h-[90vh] min-h-100 max-h-300 flex flex-col overflow-hidden"
+>
+    <div class="theme-container-title">
+        <h2>Feed</h2>
+    </div>
+    <div
+        id="feed"
+        class="theme-container-content h-full w-full overflow-y-scroll flex flex-col-reverse gap-4"
+    >
+    </div>
+    <template class="user-bubble-template">
+        <article
+            class="relative w-120 max-w-3/4 min-w-25 self-end flex flex-col items-end mt-2"
+        >
+            <div class="bg-neutral-800 px-4 py-2 rounded-2xl w-fit">
+                <p class="post-content text-neutral-200"></p>
+            </div>
+            <div class="absolute bottom-full right-4 flex pb-1">
+                <button class="delete-btn cursor-pointer hover:text-red-600">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="12"
+                        height="12"
+                        fill="currentColor"
+                        class="bi bi-trash3"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"
+                        ></path>
+                    </svg>
+                </button>
+            </div>
+            <time class="post-date text-xs text-neutral-400 px-4"></time>
+        </article>
+    </template>
+    <template class="bubble-template">
+        <article class="w-120 max-w-3/4 min-w-25 flex flex-col">
+            <div class="bg-neutral-100 px-4 py-2 rounded-2xl w-fit">
+                <p class="post-author font-bold text-xs text-neutral-800 mb-1">
+                </p>
+                <p class="post-content text-neutral-600"></p>
+            </div>
+            <time class="post-date text-xs text-neutral-400 px-4"></time>
+        </article>
+    </template>
+    <div class="bg-white border-t border-neutral-200 px-4 pt-2 pb-4">
+        <form id="post-form" class="flex items-start gap-4">
+            <textarea
+                id="post-content"
+                class="bg-neutral-100 resize-y max-h-[calc(3lh+16px)] field-sizing-content px-4 py-2 rounded-2xl outline-0 flex-1"
+                name="content"
+                maxlength="2000"
+                placeholder="Sign in to post!"
+                rows="1"
+                required
+                disabled></textarea>
+            <button id="post-btn" type="submit" class="button self-end" disabled
+                >Post</button
+            >
+        </form>
+    </div>
+</section>
+
+<script>
+    // @ts-nocheck
+    import { supabase } from "../lib/supabase.js";
+
+    const feed = document.querySelector("#feed");
+    const postInput = document.querySelector("#post-content");
+    const postBtn = document.querySelector("#post-btn");
+
+    const { data: generalRoom, error: roomError } = await supabase
+        .from("rooms")
+        .select("id")
+        .eq("slug", "general")
+        .single();
+
+    if (roomError || !generalRoom) {
+        console.error("Could not load General room:", roomError);
+        window.showToast("error", "Could not load the chatroom.");
+        throw roomError ?? new Error("General room not found.");
+    }
+
+    const roomId = generalRoom.id;
+
+    // AUTHENTICATION
+
+    let currentUser = null;
+    let messagesChannel = null;
+
+    function updateAuthUI(user) {
+        currentUser = user;
+
+        postInput.disabled = !user;
+        postInput.placeholder = !user ? "Sign in to post!" : "What's up?";
+        postBtn.disabled = !user;
+    }
+
+    const {
+        data: { session },
+    } = await supabase.auth.getSession();
+
+    updateAuthUI(session?.user ?? null);
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+        const newUser = session?.user ?? null;
+        const userChanged = newUser?.id !== currentUser?.id;
+
+        updateAuthUI(newUser);
+
+        // Run Supabase operations outside the auth callback
+        setTimeout(() => {
+            if (userChanged) {
+                loadPosts();
+            }
+        }, 0);
+    });
+
+    // FETCH POSTS
+
+    const PAGE_SIZE = 20;
+    let oldestTimestamp = null;
+    let isLoadingMore = false;
+    let hasMorePosts = true;
+
+    // Regular bubble template
+    const bubbleTemplate = document.querySelector(".bubble-template");
+
+    // Bubble template if the post belongs to the user
+    const userBubbleTemplate = document.querySelector(".user-bubble-template");
+
+    // Date format for posts!
+    const formatter = new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+    });
+
+    // Reusable function to populate our bubble templates
+    function createPostElement(post) {
+        const isOwner = currentUser?.id && post.user_id === currentUser.id;
+        const template = isOwner ? userBubbleTemplate : bubbleTemplate;
+        const clone = template.content.cloneNode(true);
+
+        clone.querySelector("article").dataset.id = post.id;
+        clone.querySelector(".post-content").textContent = post.content;
+        clone.querySelector(".post-date").dateTime = post.created_at;
+        clone.querySelector(".post-date").textContent = formatter.format(
+            new Date(post.created_at)
+        );
+
+        // Only add the author if it's not the user's post
+        if (!isOwner) {
+            clone.querySelector(".post-author").textContent =
+                `@${post.profiles?.username ?? "new-member"}`;
+        }
+
+        return clone;
+    }
+
+    // Creating the sentinel element that watches for scroll intersection to load more posts
+    const scrollSentinel = document.createElement("div");
+    scrollSentinel.className = "h-4 w-full shrink-0";
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (entries[0].isIntersecting && hasMorePosts && !isLoadingMore) {
+                loadPosts(false); // Fetch the next older batch
+            }
+        },
+        {
+            root: feed,
+            rootMargin: "150px", // Trigger 150px before the user hits the very top
+        }
+    );
+
+    // Watch for scrolling intersection
+    observer.observe(scrollSentinel);
+
+    // Realtime subscription, so users don't have to refresh the page to see a new message
+    function subscribeToMessages() {
+        // Don't create another subscription if one already exists
+        if (messagesChannel) return;
+
+        messagesChannel = supabase
+            .channel("public:messages")
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "messages",
+                },
+                async (payload) => {
+                    if (payload.eventType === "INSERT") {
+                        // Room check
+                        if (payload.new.room_id !== roomId) return;
+
+                        // Prevent duplicates
+                        if (
+                            feed.querySelector(
+                                `article[data-id="${payload.new.id}"]`
+                            )
+                        ) {
+                            return;
+                        }
+
+                        // Fetch the single new post
+                        const { data: fullPost, error } = await supabase
+                            .from("messages")
+                            .select(
+                                `
+                            id,
+                            user_id,
+                            content,
+                            created_at,
+                            profiles ( username, display_name )
+                        `
+                            )
+                            .eq("id", payload.new.id)
+                            .eq("room_id", roomId)
+                            .single();
+
+                        if (error || !fullPost) return;
+
+                        // Prepend to feed
+                        feed.prepend(createPostElement(fullPost));
+                    }
+
+                    if (payload.eventType === "DELETE") {
+                        const article = feed.querySelector(
+                            `article[data-id="${payload.old.id}"]`
+                        );
+
+                        article?.remove();
+                    }
+                }
+            )
+            .subscribe((status, err) => {
+                console.log("Realtime status:", status, err || "");
+            });
+    }
+
+    // The grand old function that loads all the messages
+    async function loadPosts(isInitial = true) {
+        if (isLoadingMore || (!isInitial && !hasMorePosts)) return;
+        isLoadingMore = true;
+
+        let query = supabase
+            .from("messages")
+            .select(
+                `
+            id,
+            user_id,
+            content,
+            created_at,
+            profiles ( username, display_name )
+        `
+            )
+            .eq("room_id", roomId)
+            .order("created_at", { ascending: false })
+            .limit(PAGE_SIZE);
+
+        // If loading older history, only grab posts created before our oldest loaded post
+        if (!isInitial && oldestTimestamp) {
+            query = query.lt("created_at", oldestTimestamp);
+        }
+
+        const { data: posts, error } = await query;
+        isLoadingMore = false;
+
+        if (error) {
+            window.showToast("error", "Could not load messages.");
+            console.error(error);
+            return;
+        }
+
+        if (isInitial) {
+            feed.innerHTML = "";
+            hasMorePosts = true;
+        }
+
+        if (!posts.length) {
+            hasMorePosts = false;
+            if (isInitial) {
+                window.showToast(
+                    "default",
+                    "No posts yet. Be the first to say something!"
+                );
+            }
+            return;
+        }
+
+        // If we've got fewer than 20 posts, we've reached the very beginning of the chat
+        if (posts.length < PAGE_SIZE) {
+            hasMorePosts = false;
+        }
+
+        // Update the oldestTimestamp to the oldest post in this batch
+        oldestTimestamp = posts[posts.length - 1].created_at;
+
+        // Append posts
+        posts.forEach((post) => {
+            feed.appendChild(createPostElement(post));
+        });
+
+        // Add the scroll sentinel again each time, as it gets cleared above
+        feed.appendChild(scrollSentinel);
+    }
+
+    // CREATING POSTS
+
+    const form = document.querySelector("#post-form");
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!currentUser) return;
+
+        const content = form.elements.content.value.trim();
+        if (!content) return;
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+
+        // Immediately add the new post to the DOM without waiting for Supabase (known as optimistic UI):
+
+        // Generate an ID (uuid) locally
+        const postId = crypto.randomUUID();
+
+        // Construct our optimistic post
+        const optimisticPost = {
+            // the uuid
+            id: postId,
+            user_id: currentUser.id,
+            content,
+            created_at: new Date().toISOString(),
+        };
+
+        // Immediately add it to the DOM
+        const optimisticElement = createPostElement(optimisticPost);
+        const article = optimisticElement.querySelector("article");
+
+        feed.prepend(optimisticElement);
+
+        // Insert into Supabase using the same ID
+        const { data, error } = await supabase.from("messages").insert({
+            id: postId,
+            room_id: roomId,
+            content,
+        });
+
+        if (error) {
+            // Roll back optimistic update
+            article.remove();
+
+            window.showToast("error", "Could not publish your post.");
+            console.error(error);
+
+            submitButton.disabled = false;
+            return;
+        }
+
+        form.reset();
+        window.showToast("default", "Post published!");
+
+        submitButton.disabled = false;
+    });
+
+    // DELETING POSTS
+
+    feed.addEventListener("click", async (e) => {
+        const deleteBtn = e.target.closest(".delete-btn");
+        if (!deleteBtn) return;
+
+        const article = deleteBtn.closest("article");
+        const postId = article.dataset.id;
+
+        deleteBtn.disabled = true;
+
+        // Delete from Supabase
+        const { error } = await supabase
+            .from("messages")
+            .delete()
+            .eq("id", postId);
+
+        if (error) {
+            window.showToast("error", "Could not delete post.");
+            console.error(error);
+            deleteBtn.disabled = false;
+            return;
+        }
+
+        // Remove the bubble from the screen
+        article.remove();
+        window.showToast("default", "Post deleted.");
+    });
+
+    // INITIAL LOAD
+
+    subscribeToMessages();
+    await loadPosts();
+</script>

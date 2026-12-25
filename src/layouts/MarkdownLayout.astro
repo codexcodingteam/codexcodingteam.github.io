@@ -1,0 +1,20 @@
+---
+import Layout from "./Layout.astro";
+
+const { frontmatter } = Astro.props;
+---
+
+<Layout title={frontmatter.title}>
+    <div class="theme-grid">
+        <div class="theme-container md:col-span-2 sm:col-span-2">
+            <div class="theme-container-title">
+                <h1>{frontmatter.title}</h1>
+            </div>
+            <article
+                class="theme-container-content prose max-w-none prose-neutral prose-a:text-blue-700  prose-a:font-normal prose-sm md:prose-base"
+            >
+                <slot />
+            </article>
+        </div>
+    </div>
+</Layout>

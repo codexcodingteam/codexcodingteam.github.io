@@ -2,8 +2,49 @@
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="px-4 py-2 border-t border-neutral-200">
+<footer class="wrapper py-4 bg-white border-t border-neutral-200 rounded-t-2xl">
+    <blockquote class="pb-8 whitespace-pre-wrap font-mono text-xs text-neutral-500">
+        <span>user@teamcodex:~$ fortune</span><br>
+        <span id="fortune"></span>
+    </blockquote>
     <p>
-        &copy; {currentYear} Nicolas Greenwood and other contributors. Released under the <a class="text-blue-700 underline" href="https://mit-license.org/" target="_blank" rel="noopener noreferrer">MIT License</a>.
+        &copy; {currentYear} Nicolas Greenwood and other contributors. Released under
+        the <a
+            class="text-blue-700 underline"
+            href="https://mit-license.org/"
+            target="_blank"
+            rel="noopener noreferrer">MIT License</a
+        >.
+    </p>
+    <p>
+        <a
+            class="text-blue-700 underline"
+            href="/privacy-policy/"
+            rel="noopener noreferrer">Privacy Policy</a
+        >
+    </p>
+    <p>
+        <a
+            class="text-blue-700 underline"
+            href="/terms-of-service/"
+            rel="noopener noreferrer">Terms of Service</a
+        >
     </p>
 </footer>
+
+<script>
+    async function showRandomFortune() {
+        let quotes = JSON.parse(sessionStorage.getItem("our_fortunes"));
+
+        if (!quotes) {
+            const res = await fetch("/fortunes.json");
+            quotes = await res.json();
+            sessionStorage.setItem("our_fortunes", JSON.stringify(quotes));
+        }
+
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        document.getElementById("fortune").textContent = randomQuote;
+    }
+
+    showRandomFortune();
+</script>
