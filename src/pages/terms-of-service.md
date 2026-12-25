@@ -7,7 +7,7 @@ Last Updated: December 25, 2026
 
 1. Acceptance of Terms
 
-By accessing and using [Team CodeX](https://codexcodingteam.github.io/), located at [https://codexcodingteam.github.io/](https://codexcodingteam.github.io/), you agree to comply with and be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the Website.
+By accessing and using [Team CodeX](https://teamcodex.dev/), located at [https://teamcodex.dev/](https://teamcodex.dev/), you agree to comply with and be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use the Website.
 
 2. Intellectual Property & Code License
 

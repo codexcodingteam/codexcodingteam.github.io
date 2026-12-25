@@ -5,7 +5,7 @@ title: Privacy Policy
 
 **Effective Date:** December 22, 2026
 
-Team CodeX operates [codexcodingteam.github.io](https://codexcodingteam.github.io/). This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our Service, including when you sign in or connect your account using Google OAuth.
+Team CodeX operates [teamcodex.dev](https://teamcodex.dev/). This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our Service, including when you sign in or connect your account using Google OAuth.
 
 1. ## Information We Collect via Google OAuth
 
@@ -62,4 +62,4 @@ Team CodeX operates [codexcodingteam.github.io](https://codexcodingteam.github.i
    If you have any questions about this Privacy Policy or our data practices, please contact us at:
 
    - **Email:** [codexkhanacademy@proton.me](mailto:codexkhanacademy@proton.me)
-   - **Website:** [https://codexcodingteam.github.io/](https://codexcodingteam.github.io/)
+   - **Website:** [https://teamcodex.dev/](https://teamcodex.dev/)
