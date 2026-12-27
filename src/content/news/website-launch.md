@@ -10,10 +10,7 @@ by LJ
 
 - We now have a website!
 - This is in order to prevent another catastrophic event.
-- Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Consectetur, adipisci velit, sed quia non numquam eius modi tempora. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
-- Itaque earum rerum hic tenetur a sapiente delectus. At vero eos et accusamus et iusto odio dignissimos ducimus. Ut enim ad minima veniam, quis nostrum exercitationem ullam. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
-- At vero eos et accusamus et iusto odio dignissimos ducimus. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
-- Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Consectetur, adipisci velit, sed quia non numquam eius modi tempora. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+- We'll use this website a lot, but you don't need to make an account; we'll still be present on Code Lab.
 
 ## Before we start - For confused people
 
@@ -39,5 +36,5 @@ But that's not a detailed enough explanation for you guys (who are _programmers_
 ## Our future
 
 So... what's next?\
-Well, obviously, since this is our webpage now, we're planning on hosting contests, announcing, and other shenanigans all websites have! But fret not, you _don't_ need to make an account on this website if you simply can't. We'll obviously still be present in Code Lab.\
+Well, obviously, since this is our webpage now, we're planning on hosting contests, announcing, and other shenanigans all websites have! But fret not, you _don't_ need to make an account on this website if you simply can't. We'll obviously still be present on Code Lab.\
 If you see something that doesn't look right, speak to an Admin. We'll sort it. [See it, say it, sorted.](https://youtu.be/NtLr410NI6I)
