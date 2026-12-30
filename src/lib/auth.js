@@ -22,7 +22,7 @@ export async function signOut() {
 
     if (error) throw error;
 
-    window.location.href = '/sign-in/';
+    window.location.href = "/sign-in/";
 }
 
 // Handle sign out for all buttons with data-auth-action="sign-out"

@@ -1,0 +1,51 @@
+---
+import Button from "./Button.astro";
+
+const { title = "Team CodeX", class: className, hidden = true, ...rest } = Astro.props;
+---
+
+<div
+    class:list={["modal theme-container fixed top-[10dvh] left-1/2 -translate-x-1/2 shadow-xl z-50 w-120 max-w-[calc(100vw-1rem)] max-h-[80dvh] overflow-y-scroll", className]}
+    hidden={hidden}
+    {...rest}
+>
+    <div class="theme-container-title flex justify-between items-center">
+        <h3>{title}</h3>
+        <Button variant="danger" class="h-full" data-modal-close>
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-x-lg"
+                viewBox="0 0 16 16"
+            >
+                <path
+                    d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"
+                ></path>
+            </svg>
+        </Button>
+    </div>
+    <div class="theme-container-content">
+        <slot />
+    </div>
+    <div class="p-4 pt-2 border-t border-neutral-200 flex justify-end gap-2">
+        <slot name="footer" />
+    </div>
+</div>
+
+<script>
+    // @ts-nocheck
+    // data-modal-close on an element turns it into a close modal button
+
+    const allModals = document.querySelectorAll(".modal");
+    const closeModal = document.querySelectorAll("[data-modal-close]")
+
+    closeModal.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            allModals.forEach((modal) => {
+                modal.hidden = true;
+            })
+        });
+    });
+</script>

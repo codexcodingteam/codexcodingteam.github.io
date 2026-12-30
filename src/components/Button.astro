@@ -1,0 +1,42 @@
+---
+const {
+  variant = "primary",
+  size = "md",
+  href,
+  external = false,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const baseStyles =
+  "relative block rounded-2xl px-4 py-2 cursor-pointer disabled:pointer-events-none disabled:opacity-60";
+
+const variants = {
+  primary: "bg-linear-to-b from-neutral-700 to-neutral-900 border-2 border-neutral-900 before:absolute before:top-0 before:left-0 before:w-full before:h-full before:border-t before:border-neutral-500 before:rounded-[14px] text-neutral-100 hover:from-neutral-600 hover:to-neutral-800",
+  secondary: "bg-linear-to-b from-white to-neutral-200 border-2 border-neutral-200 before:absolute before:top-0 before:left-0 before:w-full before:h-full before:border-t before:border-white before:rounded-[14px] text-black hover:from-neutral-100 hover:to-neutral-200",
+  danger: "bg-linear-to-b from-red-400 to-red-600 border-2 border-red-600 before:absolute before:top-0 before:left-0 before:w-full before:h-full before:border-t before:border-red-300 before:rounded-[14px] text-white hover:from-red-500 hover:to-red-600",
+  ghost: "border-2 border-transparent text-black hover:underline",
+};
+
+const Tag = href ? "a" : "button";
+const linkProps = href
+  ? {
+      href,
+      target: external ? "_blank" : undefined,
+      rel: external ? "noopener noreferrer" : undefined,
+    }
+  : { type };
+---
+
+<Tag
+  class:list={[
+    baseStyles,
+    variants[variant] || variants.primary,
+    className,
+  ]}
+  {...linkProps}
+  {...rest}
+>
+  <slot />
+</Tag>

@@ -1,5 +1,6 @@
 ---
-
+import Button from "./Button.astro";
+import UserGradient from "./UserGradient.astro";
 ---
 
 <section
@@ -17,8 +18,8 @@
         <article
             class="relative w-120 max-w-3/4 min-w-25 self-end flex flex-col items-end mt-2"
         >
-            <div class="bg-neutral-800 px-4 py-2 rounded-2xl w-fit">
-                <p class="post-content text-neutral-200"></p>
+            <div class="bg-neutral-800 px-3 py-2 rounded-2xl w-fit">
+                <p class="post-content text-neutral-100 text-sm lg:text-base"></p>
             </div>
             <div class="absolute bottom-full right-4 flex pb-1">
                 <button class="delete-btn cursor-pointer hover:text-red-600">
@@ -41,10 +42,14 @@
     </template>
     <template class="bubble-template">
         <article class="w-120 max-w-3/4 min-w-25 flex flex-col">
-            <div class="bg-neutral-100 px-4 py-2 rounded-2xl w-fit">
-                <p class="post-author font-bold text-xs text-neutral-800 mb-1">
-                </p>
-                <p class="post-content text-neutral-600"></p>
+            <div class="bg-neutral-100 px-3 py-2 rounded-2xl w-fit">
+                <div class="flex gap-1.5 items-center py-0.5">
+                    <div class="size-5 rounded-full overflow-hidden bg-neutral-300">
+                        <UserGradient />
+                    </div>
+                    <p class="post-author font-bold text-xs text-neutral-500"></p>
+                </div>
+                <p class="post-content text-neutral-700 text-sm lg:text-base"></p>
             </div>
             <time class="post-date text-xs text-neutral-400 px-4"></time>
         </article>
@@ -60,9 +65,9 @@
                 rows="1"
                 required
                 disabled></textarea>
-            <button id="post-btn" type="submit" class="button self-end" disabled
-                >Post</button
-            >
+            <Button id="post-btn" type="submit" class="self-end" disabled>
+                Post
+            </Button>
         </form>
     </div>
 </section>
@@ -160,6 +165,7 @@
         if (!isOwner) {
             clone.querySelector(".post-author").textContent =
                 `@${post.profiles?.username ?? "new-member"}`;
+            clone.querySelector("[data-user-gradient]").dataset.userId = post.user_id;
         }
 
         return clone;

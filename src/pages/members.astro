@@ -1,40 +1,70 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import UserGradient from "../components/UserGradient.astro";
 ---
 
 <Layout title="Members">
-    <h1 class="font-bold text-2xl">Members of Team CodeX</h1>
-	<ul class="pl-4">
-        <li>
-            <h3 class="font-bold">Nicolas</h3>
-            <ul class="pl-4">
-                <li>
-                    <a href="https://www.khanacademy.org/profile/nickrg" target="_blank" class="text-blue-700 underline">Khan Academy</a>
-                </li>
-                <li>
-                    <a href="https://digitsandkineto.com/profile/Nicolas" target="_blank" class="text-blue-700 underline">CodeLab</a>
-                </li>
-                <li>
-                    <a href="https://github.com/nicolasGreenwood" target="_blank" class="text-blue-700 underline">GitHub</a>
-                </li>
-                <li>
-                    <a href="https://nicolasgreenwood.github.io" target="_blank" class="text-blue-700 underline">Personal Website</a>
-                </li>
-                <li>
-                    <a href="https://forum.freecodecamp.org/u/nickrg/summary" target="_blank" class="text-blue-700 underline">FreeCodeCamp Forum</a>
-                </li>
-                <li>
-                    <a href="mailto:nicolas.greenwood@outlook.com" target="_blank" class="text-blue-700 underline">Email me</a>
-                </li>
-            </ul>
-        </li>
-        <li>
-            <h3 class="font-bold">(More members coming soon)</h3>
-            <ul class="pl-4">
-                <li>
-                    <a href="" target="_blank" class="text-blue-700 underline"></a>
-                </li>
-            </ul>
-        </li>
-    </ul>
+    <div class="theme-container">
+        <div class="theme-container-title">
+            <h1>Members of Team CodeX</h1>
+        </div>
+        <div class="theme-container-content">
+            <ul id="member-list" class="space-y-6 lg:space-y-8"></ul>
+            <template id="member-template">
+                <article class="member flex items-center gap-2 lg:gap-4">
+                    <div class="size-11 lg:size-16 rounded-full overflow-hidden shrink-0">
+                        <UserGradient />
+                    </div>
+                    <div>
+                        <h3 class="font-dm-sans text-xl lg:text-2xl inline-block hover:underline">
+                            <a class="member-link" href=""></a>
+                        </h3>
+                        <p class="member-username text-xs lg:text-sm text-neutral-400"></p>
+                    </div>
+                </article>
+            </template>
+        </div>
+    </div>
 </Layout>
+
+<script>
+    // @ts-nocheck
+    import { supabase } from "../lib/supabase.js";
+
+    const memberList = document.querySelector("#member-list");
+    const memberTemplate = document.querySelector("#member-template");
+
+    async function loadMembers() {
+        const { data: members, error } = await supabase
+            .from("profiles")
+            .select("id, username, display_name")
+            .order("username", { ascending: true });
+
+        if (error) {
+            console.error("Could not load members:", error.message);
+            window.showToast("error", "Could not load members.");
+            return;
+        }
+
+        // Clear existing members
+        memberList.innerHTML = "";
+
+        // Render each member
+        members.forEach((member) => {
+            const clone = memberTemplate.content.cloneNode(true);
+            const memberLink = clone.querySelector(".member-link");
+
+            memberLink.href = `/profile/?uid=${encodeURIComponent(member.id)}`;
+            memberLink.textContent = member.display_name;
+
+            clone.querySelector(".member-username").textContent =
+                `@${member.username}`;
+
+            clone.querySelector("[data-user-gradient]").dataset.userId = member.id;
+
+            memberList.appendChild(clone);
+        });
+    }
+
+    loadMembers();
+</script>

@@ -3,6 +3,8 @@ import { getCollection } from "astro:content";
 
 import Layout from "../layouts/Layout.astro";
 import Feed from "../components/Feed.astro";
+import Gradient from "../components/Gradient.astro";
+import Button from "../components/Button.astro";
 
 const latestNews = (await getCollection("news"))
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
@@ -10,16 +12,25 @@ const latestNews = (await getCollection("news"))
 ---
 
 <Layout title="Home">
-    <div class="theme-container p-4 w-full flex flex-col justify-center gap-4 lg:gap-6 sm:h-100 lg:h-120">
-        <h2 class="text-4xl lg:text-6xl tracking-tighter font-dm-sans">
+    <div
+        class="theme-container relative overflow-hidden py-12 px-4 w-full flex flex-col justify-center gap-4 lg:gap-6 lg:px-8 sm:h-100 lg:h-120"
+    >
+        <div class="w-full h-full absolute inset-0">
+            <Gradient />
+        </div>
+        <h2 class="text-3xl lg:text-6xl tracking-tighter font-dm-sans z-10">
             We write poetry in code.
         </h2>
-        <p class="max-w-180 text-neutral-500">
-            We're a coding team that originally started on the Khan Academy CS community platform. We're passionate about collaboration and creating a friendly, supportive environment to learn to code. <b>Website under construction.</b>
+        <p class="max-w-180 text-sm md:text-base opacity-60 z-10">
+            We're a coding team that originally started on the Khan Academy CS
+            community platform. We're passionate about collaboration and
+            creating a friendly, supportive environment to learn to code. <b
+                >Website under construction.</b
+            >
         </p>
-        <div class="flex items-center gap-4">
-            <a href="/about/" class="text-blue-700 underline">Learn more</a>
-            <a href="/join/" class="button">Join us</a>
+        <div class="flex items-center gap-2 z-10">
+            <Button variant="primary" href="/join/">Join us</Button>           
+            <Button variant="ghost" href="/about/">Learn more</Button> 
         </div>
     </div>
     <hr class="border-neutral-300 my-4" />
@@ -36,7 +47,7 @@ const latestNews = (await getCollection("news"))
                         <article class="text-sm mb-4">
                             <h3 class="font-bold text-neutral-600">
                                 <a
-                                    href={`/news/${post.id}`}
+                                    href={`/news/${post.id}/`}
                                     class="hover:underline"
                                 >
                                     {post.data.title}

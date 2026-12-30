@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://teamcodex.dev',
+  trailingSlash: 'always', // Enforces trailing slashes in dev to match GitHub Pages
   vite: {
     plugins: [tailwindcss()]
   },

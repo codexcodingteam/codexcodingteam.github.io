@@ -1,0 +1,139 @@
+---
+import Gradient from "./Gradient.astro";
+---
+
+<div data-user-gradient data-user-id="">
+    <Gradient defer />
+</div>
+
+<script>
+    // @ts-nocheck
+    import { supabase } from "../lib/supabase.js";
+
+    const initializedWrappers = new WeakSet();
+
+    function setupUserGradient(wrapper) {
+        if (initializedWrappers.has(wrapper)) return;
+
+        initializedWrappers.add(wrapper);
+
+        const canvas = wrapper.querySelector("canvas");
+
+        if (!canvas) return;
+
+        let request = 0;
+
+        async function loadGradient(userId) {
+            const currentRequest = ++request;
+
+            // Clear while loading
+            canvas.dataset.colors = "[]";
+            canvas.dataset.ready = "false";
+
+            function finish(colors = []) {
+                if (currentRequest !== request) return;
+
+                canvas.dataset.colors = JSON.stringify(colors);
+                canvas.dataset.ready = "true";
+            }
+
+            if (!userId) {
+                finish();
+                return;
+            }
+
+            try {
+                // Get selected palette ID
+                const { data: profile, error: profileError } = await supabase
+                    .from("profiles")
+                    .select("selected_palette_id")
+                    .eq("id", userId)
+                    .maybeSingle();
+
+                if (profileError) throw profileError;
+
+                if (!profile?.selected_palette_id) {
+                    finish();
+                    return;
+                }
+
+                // Get palette colors
+                const { data: palette, error: paletteError } = await supabase
+                    .from("palettes")
+                    .select("colors")
+                    .eq("id", profile.selected_palette_id)
+                    .maybeSingle();
+
+                if (paletteError) throw paletteError;
+
+                const colors = palette?.colors;
+
+                if (
+                    !Array.isArray(colors) ||
+                    colors.length !== 4 ||
+                    !colors.every((color) => /^#[0-9a-fA-F]{6}$/.test(color))
+                ) {
+                    finish();
+                    return;
+                }
+
+                finish(colors);
+
+                console.log("User gradient loaded:", userId);
+            } catch (error) {
+                if (currentRequest !== request) return;
+
+                console.warn("Could not load user gradient:", error);
+                finish();
+            }
+        }
+
+        // Watch for user ID changes
+        const observer = new MutationObserver(() => {
+            loadGradient(wrapper.dataset.userId);
+        });
+
+        observer.observe(wrapper, {
+            attributes: true,
+            attributeFilter: ["data-user-id"],
+        });
+
+        // Initial load
+        loadGradient(wrapper.dataset.userId);
+    }
+
+    // Initialize existing wrappers
+    document
+        .querySelectorAll("[data-user-gradient]")
+        .forEach(setupUserGradient);
+
+    // Watch for newly added wrappers
+    const userGradientObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            mutation.addedNodes.forEach((node) => {
+                if (node.nodeType !== 1) return;
+
+                if (node.matches("[data-user-gradient]")) {
+                    setupUserGradient(node);
+                }
+
+                node.querySelectorAll("[data-user-gradient]").forEach(
+                    setupUserGradient
+                );
+            });
+        });
+    });
+
+    userGradientObserver.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+    });
+</script>
+
+<style>
+    [data-user-gradient] {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+</style>
