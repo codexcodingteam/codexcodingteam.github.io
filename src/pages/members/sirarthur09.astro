@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>SirArthur09</title>
+        <style>
+            body {
+                margin: 0;
+                background: #0c0f0d;
+                color: #c1cac2;
+                font: 16px/1.6 Consolas, monospace;
+                min-height: 90svh;
+                display: grid;
+                place-items: center;
+            }
+
+            main {
+                width: min(86%, 570px);
+            }
+
+            h1 {
+                margin: 0;
+                font-size: clamp(29px, 7vw, 38px);
+                line-height: 1.2;
+                color: #76ed89;
+            }
+
+            h1 span::after {
+                content: "";
+                display: inline-block;
+                width: .48em;
+                height: .73em;
+                margin-left: .12em;
+                background: currentColor;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                h1 span::after {
+                    animation: blink 1.1s steps(1) infinite;
+                }
+            }
+
+            @keyframes blink {
+                50% { opacity: 0; }
+            }
+
+            svg {
+                width: 38px;
+                height: 34px;
+                margin-left: 18px;
+            }
+
+            p {
+                margin: 12px 0 21px;
+            }
+
+            a {
+                color: #76ed89;
+                white-space: nowrap;
+                text-decoration: none;
+            }
+
+            a span {
+                text-decoration: underline;
+                text-underline-offset: 4px;
+            }
+
+            img {
+                vertical-align: middle;
+                width: 32px;
+                margin: -5px 1px -5px -4px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>
+                <span>SirArthur09</span><svg viewBox="0 0 19 17" fill="#76ed89" shape-rendering="crispEdges" aria-hidden="true">
+                    <path d="M5 2h9v1h3v2h1v6h-3v2h-2v2H6v-2H4v-2H1V5h1V3h3z"/>
+                    <path fill="#268548" d="M2 5h1V4h2v5H4v2H1V5zm12-1h2v1h2v6h-3V9h-1z"/>
+                    <path fill="#0c0f0d" d="M6 7h1v2H6zm6 0h1v2h-1zm-4 3h3v1h-1v1H9v-1H8z"/>
+                    <path fill="#d5fadb" d="M9 13h2v3H9z"/>
+                </svg>
+            </h1>
+            <p>Hey, I'm SirArthur09! I'm an active admin on Team CodeX and love programming! I'm also attempting to start a couple of businesses, including IT, breeding Labs, and mowing yards.</p>
+            <p>When I'm not programming, you can usually find me playing pickleball, hanging out with puppies, or coming up with yet another project to start before I finish the last one!</p>
+            <p>One of my main projects is <a href="https://techtraversers.com/"><img src="/tech-traversers.png" alt="" /><span>Tech Traversers</span> ↗</a>. Feel free to check it out!</p>
+        </main>
+    </body>
+</html>
